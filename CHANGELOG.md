@@ -10,6 +10,12 @@ whose subject begins with its version).
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-19
+
+### Changed
+
+- Pins lint-mojo 0.2.4.
+
 ## [0.7.3] - 2026-12-02
 
 ### Changed
