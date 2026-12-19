@@ -17,7 +17,7 @@ Mojo code: `parallelize` was removed from `std.algorithm`, and no thread pool
 is reachable from `std`. If you want a second core, you call `pthread_create`
 yourself. This tin is that call, done once, carefully, and tested.
 
-Works on **Mojo 1.3.0.dev2026120205** (the nightly every magmalake tin is
+Works on **Mojo 1.3.0** (the release every magmalake tin is
 pinned to), on **linux-64** and **osx-arm64** — both in CI.
 
 ## Install
@@ -436,7 +436,7 @@ much as anything:
 ## Tests
 
 ```console
-$ pixi run test              # Mojo 1.3.0.dev2026120205
+$ pixi run test              # Mojo 1.3.0
 ```
 
 The tests run on both platforms. The load-bearing ones are the
@@ -530,6 +530,6 @@ The threading primitives here are distilled from
 worker context that must outlive the join, and its hard-won note that the
 scheduler's stop flag really wanted to be an atomic. The code is rewritten for
 current Mojo rather than copied: flare pins `mojo==1.0.0b1`, and this tin is
-pinned to a Mojo 1.3 nightly.
+pinned to Mojo 1.3.0.
 
 Licensed under the Apache License, Version 2.0 — see `LICENSE` and `NOTICE`.
