@@ -1,4 +1,4 @@
-"""Atomics over `std.atomic`, on the pinned Mojo 1.3 nightly.
+"""Atomics over `std.atomic`, on the pinned Mojo 1.3.0.
 
 Everything here operates on a **naturally aligned 64-bit cell at an address you
 own**. That is on purpose: atomics are only interesting between threads, and
