@@ -66,9 +66,10 @@ version = "0.7.4"
 backend = { name = "pixi-build-mojo", version = "0.3.*" }
 
 # The conda package is built with the pinned `mojo-compiler` below, so it
-# precompiles against that toolchain's spelling of `Cell`. `extra-args` is spliced
-# unquoted into the backend's `mojo precompile` line ahead of the package path,
-# which is the only hook it offers for an include path. It has to be absolute:
+# precompiles against that toolchain's spelling of `Cell`. `extra-args` goes into
+# the backend's `mojo precompile` line ahead of the package path, one quoted
+# argument per entry with `$VARS` still expanded; it is the only hook the
+# backend offers for an include path. It has to be absolute:
 # the generated script runs from rattler-build's work directory, not from here,
 # so a relative `compat` resolves to nothing. `$RECIPE_DIR` is the
 # manifest's own directory and is exported into that script's environment.
