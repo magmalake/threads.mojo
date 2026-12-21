@@ -10,6 +10,8 @@ whose subject begins with its version).
 
 ## [Unreleased]
 
+## [0.7.5] - 2026-12-21
+
 ### Changed
 
 - Builds with pixi-build-mojo 0.3, pinned to `0.3.*`. The package stays a
