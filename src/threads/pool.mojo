@@ -377,7 +377,7 @@ def _typed_pool_worker[
     """
     task(
         index,
-        Pointer[T, MutUntrackedOrigin](unsafe_from_address=Int(ctx))[],
+        Pointer[T, MutUnsafeUntrackedOrigin](unsafe_from_address=Int(ctx))[],
         stop,
     )
 

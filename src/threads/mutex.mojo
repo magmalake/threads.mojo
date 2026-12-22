@@ -40,7 +40,7 @@ glibc / musl / macOS on x86-64 and aarch64."""
 comptime COND_BYTES: Int = 64
 """Size of the opaque `pthread_cond_t` blob."""
 
-comptime BlobPtr = Pointer[UInt8, MutUntrackedOrigin]
+comptime BlobPtr = Pointer[UInt8, MutUnsafeUntrackedOrigin]
 
 
 # ── raw pthread_mutex_t operations on a blob address ─────────────────────────
