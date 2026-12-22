@@ -86,7 +86,7 @@ from threads_compat import Cell
 from .ffi import I64Ptr, i64_ptr, OpaquePtr
 
 
-comptime CellPtr = Pointer[Cell, MutUntrackedOrigin]
+comptime CellPtr = Pointer[Cell, MutUnsafeUntrackedOrigin]
 """A pointer to a shared atomic cell — what every primitive below actually
 operates on, obtained by bitcasting the caller's `I64Ptr`."""
 

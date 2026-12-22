@@ -337,7 +337,9 @@ def parallel_for[
 
 def _typed_worker[T: AnyType, task: TaskFn[T]](i: Int, ctx: OpaquePtr) -> None:
     """Turn the opaque pointer back into a `T` and call the typed task."""
-    task(i, Pointer[T, MutUntrackedOrigin](unsafe_from_address=Int(ctx))[])
+    task(
+        i, Pointer[T, MutUnsafeUntrackedOrigin](unsafe_from_address=Int(ctx))[]
+    )
 
 
 def parallel_for[

@@ -89,14 +89,14 @@ struct ThreadHandle(Movable):
                 scheduling-attribute refusals).
         """
         var tid = UInt64(0)
-        var tid_ptr = Pointer[UInt64, MutUntrackedOrigin](
+        var tid_ptr = Pointer[UInt64, MutUnsafeUntrackedOrigin](
             unsafe_from_address=Int(Pointer(to=tid))
         )
         # A NULL attr means PTHREAD_CREATE_JOINABLE with default stack size.
         var rc = external_call[
             "pthread_create",
             c_int,
-            Pointer[UInt64, MutUntrackedOrigin],  # pthread_t *
+            Pointer[UInt64, MutUnsafeUntrackedOrigin],  # pthread_t *
             Int,  # const pthread_attr_t * (NULL)
             StartFn,  # void *(*)(void *)
             OpaquePtr,  # void *
@@ -186,7 +186,7 @@ struct ThreadHandle(Movable):
                 c_int,
                 UInt64,  # pthread_t
                 c_size_t,  # cpusetsize
-                Pointer[UInt8, MutUntrackedOrigin],  # cpu_set_t *
+                Pointer[UInt8, MutUnsafeUntrackedOrigin],  # cpu_set_t *
             ](self._thread_id, c_size_t(CPUSET_BYTES), mask)
             mask.unsafe_free()
             if rc != c_int(0):

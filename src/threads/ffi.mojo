@@ -5,7 +5,7 @@ speaks, and the C NULL convention.
 crosses a thread boundary in this library has the shape
 
 ```mojo
-def (Pointer[UInt8, MutUntrackedOrigin]) thin -> Pointer[UInt8, MutUntrackedOrigin]
+def (Pointer[UInt8, MutUnsafeUntrackedOrigin]) thin -> Pointer[UInt8, MutUnsafeUntrackedOrigin]
 ```
 
 `OpaquePtr` is that pointer type. It is deliberately a byte pointer rather than
@@ -20,11 +20,11 @@ pointer under both the SysV and AAPCS64 C ABIs, so the call is identical.
 """
 
 
-comptime OpaquePtr = Pointer[UInt8, MutUntrackedOrigin]
+comptime OpaquePtr = Pointer[UInt8, MutUnsafeUntrackedOrigin]
 """The `void *` of this library: what a thread start routine takes and returns,
 and what `parallel_for` passes to every task as its shared context."""
 
-comptime I64Ptr = Pointer[Int64, MutUntrackedOrigin]
+comptime I64Ptr = Pointer[Int64, MutUnsafeUntrackedOrigin]
 """Pointer to a naturally aligned 64-bit cell — the unit every atomic in
 `threads.atomic` operates on."""
 

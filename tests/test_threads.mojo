@@ -913,12 +913,12 @@ struct _Poisoned(Movable):
     impossible.
     """
 
-    var cell: Pointer[Int64, MutUntrackedOrigin]
+    var cell: Pointer[Int64, MutUnsafeUntrackedOrigin]
     var seen_poison: Int64
     var reads: Int64
 
     def __init__(out self):
-        self.cell = Pointer[Int64, MutUntrackedOrigin](
+        self.cell = Pointer[Int64, MutUnsafeUntrackedOrigin](
             unsafe_from_address=Int(unsafe_alloc[Int64](1))
         )
         self.cell[] = 0xC0FFEE
