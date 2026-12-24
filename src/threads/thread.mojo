@@ -23,6 +23,12 @@ allocate it and free it after `join()`. `threads.parallel.parallel_for` does the
 latter, and `tests/test_threads.mojo` has a test that fails loudly if the
 ordering is ever broken.
 
+## Stack size
+
+Every thread gets at least `MIN_STACK_BYTES` (8 MB) of stack. The macOS default
+is 512 KB, which unoptimized (`-O0`) Mojo code can overflow: each inlined call
+has stack slots of its own there. A larger platform default is kept.
+
 ## Platforms
 
 pthread symbols are resolved with plain `external_call`, no `dlopen`. On macOS
@@ -42,6 +48,11 @@ from .ffi import OpaquePtr, NULL
 comptime StartFn = def(OpaquePtr) thin -> OpaquePtr
 """The one callable shape that can cross a thread boundary: a non-capturing
 function taking and returning the opaque context pointer."""
+
+
+comptime MIN_STACK_BYTES: Int = 8 * 1024 * 1024
+"""The least stack a spawned thread gets: 8 MB, the usual Linux default. It is
+reserved address space; a page uses memory once the thread touches it."""
 
 
 # ── ThreadHandle ─────────────────────────────────────────────────────────────
@@ -86,21 +97,43 @@ struct ThreadHandle(Movable):
         Raises:
             Error: If `pthread_create` fails, carrying its POSIX return code
                 (`EAGAIN` when the process is out of threads, `EPERM` for
-                scheduling-attribute refusals).
+                scheduling-attribute refusals), or if the thread's attributes
+                can't be set up.
         """
         var tid = UInt64(0)
         var tid_ptr = Pointer[UInt64, MutUnsafeUntrackedOrigin](
             unsafe_from_address=Int(Pointer(to=tid))
         )
-        # A NULL attr means PTHREAD_CREATE_JOINABLE with default stack size.
-        var rc = external_call[
+        # Room for a pthread_attr_t: 64 bytes on macOS and Linux arm64, 56 on
+        # Linux x86-64. Its other defaults include PTHREAD_CREATE_JOINABLE.
+        var attr = Array[UInt64, 16](fill=0)
+        var attr_addr = Int(Pointer(to=attr))
+        var rc = external_call["pthread_attr_init", c_int, Int](attr_addr)
+        if rc != c_int(0):
+            raise Error("pthread_attr_init failed, rc=", Int(rc))
+        var stack = c_size_t(0)
+        rc = external_call["pthread_attr_getstacksize", c_int, Int, Int](
+            attr_addr, Int(Pointer(to=stack))
+        )
+        if rc == c_int(0) and Int(stack) < MIN_STACK_BYTES:
+            rc = external_call[
+                "pthread_attr_setstacksize", c_int, Int, c_size_t
+            ](attr_addr, c_size_t(MIN_STACK_BYTES))
+        if rc != c_int(0):
+            _ = external_call["pthread_attr_destroy", c_int, Int](attr_addr)
+            raise Error("cannot set the thread's stack size, rc=", Int(rc))
+        rc = external_call[
             "pthread_create",
             c_int,
             Pointer[UInt64, MutUnsafeUntrackedOrigin],  # pthread_t *
-            Int,  # const pthread_attr_t * (NULL)
+            Int,  # const pthread_attr_t *
             StartFn,  # void *(*)(void *)
             OpaquePtr,  # void *
-        ](tid_ptr, NULL, start, arg)
+        ](tid_ptr, attr_addr, start, arg)
+        _ = external_call["pthread_attr_destroy", c_int, Int](attr_addr)
+        # Only addresses were passed above, so keep both values alive to here.
+        _ = attr
+        _ = stack
         if rc != c_int(0):
             raise Error("pthread_create failed, rc=", Int(rc))
         return ThreadHandle(_thread_id=tid)

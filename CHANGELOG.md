@@ -10,6 +10,12 @@ whose subject begins with its version).
 
 ## [Unreleased]
 
+### Fixed
+
+- Threads get a stack of at least 8 MB. On macOS they had the system default of
+  512 KB, which code built with `-O0` could overflow, crashing the program. A
+  larger system default is kept.
+
 ## [0.7.5] - 2026-12-21
 
 ### Changed
