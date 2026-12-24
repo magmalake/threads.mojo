@@ -107,20 +107,22 @@ struct ThreadHandle(Movable):
         # Room for a pthread_attr_t: 64 bytes on macOS and Linux arm64, 56 on
         # Linux x86-64. Its other defaults include PTHREAD_CREATE_JOINABLE.
         var attr = Array[UInt64, 16](fill=0)
-        var attr_addr = Int(Pointer(to=attr))
-        var rc = external_call["pthread_attr_init", c_int, Int](attr_addr)
+        # A program may declare a C function with one signature only, and dista
+        # declares these too: keep the pointer and `Int` arguments as they are.
+        var attr_ptr = attr.unsafe_ptr()
+        var rc = external_call["pthread_attr_init", c_int](attr_ptr)
         if rc != c_int(0):
             raise Error("pthread_attr_init failed, rc=", Int(rc))
         var stack = c_size_t(0)
-        rc = external_call["pthread_attr_getstacksize", c_int, Int, Int](
-            attr_addr, Int(Pointer(to=stack))
+        rc = external_call["pthread_attr_getstacksize", c_int](
+            attr_ptr, Pointer(to=stack)
         )
         if rc == c_int(0) and Int(stack) < MIN_STACK_BYTES:
-            rc = external_call[
-                "pthread_attr_setstacksize", c_int, Int, c_size_t
-            ](attr_addr, c_size_t(MIN_STACK_BYTES))
+            rc = external_call["pthread_attr_setstacksize", c_int](
+                attr_ptr, MIN_STACK_BYTES
+            )
         if rc != c_int(0):
-            _ = external_call["pthread_attr_destroy", c_int, Int](attr_addr)
+            _ = external_call["pthread_attr_destroy", c_int](attr_ptr)
             raise Error("cannot set the thread's stack size, rc=", Int(rc))
         rc = external_call[
             "pthread_create",
@@ -129,11 +131,8 @@ struct ThreadHandle(Movable):
             Int,  # const pthread_attr_t *
             StartFn,  # void *(*)(void *)
             OpaquePtr,  # void *
-        ](tid_ptr, attr_addr, start, arg)
-        _ = external_call["pthread_attr_destroy", c_int, Int](attr_addr)
-        # Only addresses were passed above, so keep both values alive to here.
-        _ = attr
-        _ = stack
+        ](tid_ptr, Int(attr_ptr), start, arg)
+        _ = external_call["pthread_attr_destroy", c_int](attr_ptr)
         if rc != c_int(0):
             raise Error("pthread_create failed, rc=", Int(rc))
         return ThreadHandle(_thread_id=tid)
