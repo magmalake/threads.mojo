@@ -131,6 +131,33 @@ def test_sixteen_threads_each_get_their_own_slot() raises:
     _free_cells(ctx)
 
 
+@inline(.never)
+def _use_stack(depth: Int) -> Int:
+    """Recurse `depth` deep with a 4 KB buffer in every frame."""
+    var buf = Array[UInt8, 4096](fill=UInt8(depth % 251))
+    var below = _use_stack(depth - 1) if depth > 1 else 0
+    # Read after the call, so that every frame is live at the deepest point.
+    return below + Int(buf[depth % 4096])
+
+
+def _use_a_megabyte(arg: OpaquePtr) -> OpaquePtr:
+    """cells: [0] the sum `_use_stack` returns."""
+    i64_ptr(Int(arg))[unsafe_offset=0] = Int64(_use_stack(256))
+    return arg
+
+
+def test_thread_has_room_for_a_megabyte_of_stack() raises:
+    """The macOS default for a new thread is 512 KB: this overflowed it."""
+    var ctx = _cells(1)
+    var handle = ThreadHandle.spawn[_use_a_megabyte](ctx)
+    handle.join()
+    var want = 0
+    for depth in range(1, 257):
+        want += depth % 251
+    assert_equal(Int(i64_ptr(Int(ctx))[unsafe_offset=0]), want)
+    _free_cells(ctx)
+
+
 def test_num_cpus_is_at_least_one() raises:
     assert_true(num_cpus() >= 1)
 
