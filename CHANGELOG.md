@@ -10,6 +10,8 @@ whose subject begins with its version).
 
 ## [Unreleased]
 
+## [0.7.6] - 2026-12-24
+
 ### Fixed
 
 - Threads get a stack of at least 8 MB. On macOS they had the system default of
