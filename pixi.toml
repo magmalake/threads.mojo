@@ -61,6 +61,11 @@ format-check = { cmd = "mojo format src tests compat && git diff --exit-code -- 
 [package]
 name = "threads-mojo"
 version = "0.7.6"
+description = "Minimal pthreads for Mojo: spawn/join, atomics, a mutex, parallel_for, and a WorkerPool (typed or untyped)"
+homepage = "https://magmalake.dev"
+repository = "https://github.com/magmalake/threads.mojo"
+license = "Apache-2.0"
+license-file = "LICENSE"
 
 [package.build]
 backend = { name = "pixi-build-mojo", version = "0.3.*" }
