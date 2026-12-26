@@ -12,7 +12,7 @@ whose subject begins with its version).
 
 ### Added
 
-- Prebuilt packages on [Mojo Forge](https://forge.mojolang.org), from 0.7.6 on.
+- Prebuilt packages on [Mojo Forge](https://forge.mojolang.org), as `threads`, from 0.7.6 on.
 
 ## [0.7.6] - 2026-12-24
 

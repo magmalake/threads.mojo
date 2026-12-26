@@ -42,5 +42,16 @@ jobs:
       - name: Unit tests
         run: pixi run --locked test
 
+      # On Mojo Forge the package is `threads`. The manifest keeps
+      # `threads-mojo`, the name everything that depends on it by git uses.
+      - name: Use the Mojo Forge package name
+        run: |
+          python3 - <<'PY'
+          s = open("pixi.toml").read()
+          old = '\n[package]\nname = "threads-mojo"\n'
+          assert s.count(old) == 1
+          open("pixi.toml", "w").write(s.replace(old, '\n[package]\nname = "threads"\n'))
+          PY
+
       - name: Build and publish
         run: pixi publish --target-channel https://prefix.dev/mojo-forge --generate-attestation
