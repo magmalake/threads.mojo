@@ -34,7 +34,7 @@ From 0.7.6 it is also a prebuilt conda package on [Mojo Forge](https://forge.moj
 
 ```sh
 pixi workspace channel add https://conda.modular.com/max https://forge.mojolang.org
-pixi add threads
+pixi add "https://forge.mojolang.org::threads"
 ```
 
 As a git dependency declaration:
