@@ -27,9 +27,10 @@ jobs:
       # Files already in the channel are skipped, so a failed leg can be re-run.
       fail-fast: false
       matrix:
-        # macOS runs on WarpBuild: jobs on GitHub's own macOS runners can wait
-        # for hours or never start.
-        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["warp-macos-15-arm64-6x"]' || '["ubuntu-latest", "warp-macos-15-arm64-6x"]') }}
+        # `forge-publish` is a maintainer's Mac, started by hand for one job at a
+        # time: jobs on GitHub's own macOS runners can wait for hours or never
+        # start. The macOS job stays queued until then.
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["forge-publish"]' || '["ubuntu-latest", "forge-publish"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
