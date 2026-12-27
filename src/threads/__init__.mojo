@@ -1,7 +1,7 @@
 """Minimal pthreads for Mojo — the `threads` package of threads.mojo.
 
 Spawn and join OS threads, share state through atomics and a mutex, and fan a
-loop out over cores with `parallel_for`. No dependencies beyond the Mojo
+loop out over cores with `parallel_for`. Depends only on `libc` and the Mojo
 standard library and the pthread symbols every libc already exports.
 
 ```mojo

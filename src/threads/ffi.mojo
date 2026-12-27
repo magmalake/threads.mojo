@@ -12,11 +12,9 @@ def (Pointer[UInt8, MutUnsafeUntrackedOrigin]) thin -> Pointer[UInt8, MutUnsafeU
 a `void`-like: Mojo has no `void`, and a byte pointer is what you want anyway
 when the context is a hand-laid-out block of cells.
 
-NULL is passed as a plain `Int` `0` in every `external_call` that needs it, not
-as a pointer. `Pointer` is non-nullable on both Mojo 1.0.0 and current
-nightly (`constraint failed: Pointer is non-nullable`), so a null pointer value
-cannot be constructed at all. An `Int` argument occupies the same register as a
-pointer under both the SysV and AAPCS64 C ABIs, so the call is identical.
+The C functions themselves are declared in the `libc` package, which the other
+magmalake libraries use too: Mojo builds a program only if every declaration of
+a C function in it is the same.
 """
 
 
@@ -29,7 +27,8 @@ comptime I64Ptr = Pointer[Int64, MutUnsafeUntrackedOrigin]
 `threads.atomic` operates on."""
 
 comptime NULL: Int = 0
-"""C `NULL`, passed as an integer. See the module docstring for why."""
+"""C `NULL` as an address, for callers with a C function that takes one as an
+`Int`. Nothing here uses it."""
 
 
 @always_inline

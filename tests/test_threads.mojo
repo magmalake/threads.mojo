@@ -11,7 +11,7 @@ that is the only thing a thread start routine can be handed. The cell indices
 are named at the top of each test.
 """
 
-from std.ffi import c_int, external_call
+import libc
 from std.memory.alloc import unsafe_alloc
 from std.testing import TestSuite, assert_equal, assert_raises, assert_true
 from std.time import perf_counter_ns
@@ -159,17 +159,15 @@ def test_thread_has_room_for_a_megabyte_of_stack() raises:
     _free_cells(ctx)
 
 
-def test_attr_functions_can_be_declared_by_the_program_too() raises:
-    """Dista sets its own stack sizes, with these declarations. Mojo refuses to
-    build a program that declares a C function with two signatures, so this test
-    fails to compile if `ThreadHandle.spawn` declares them differently."""
+def test_the_program_can_call_libc_too() raises:
+    """Mojo refuses to build a program that declares a C function with two
+    signatures. A program that sets its own stack sizes calls `libc`, as
+    `ThreadHandle.spawn` does, and both build together."""
     var attr = Array[UInt64, 16](fill=0)
     var at = attr.unsafe_ptr()
-    assert_equal(Int(external_call["pthread_attr_init", c_int](at)), 0)
-    assert_equal(
-        Int(external_call["pthread_attr_setstacksize", c_int](at, 64 << 20)), 0
-    )
-    assert_equal(Int(external_call["pthread_attr_destroy", c_int](at)), 0)
+    assert_equal(libc.pthread_attr_init(at), 0)
+    assert_equal(libc.pthread_attr_setstacksize(at, 64 << 20), 0)
+    assert_equal(libc.pthread_attr_destroy(at), 0)
 
 
 def test_num_cpus_is_at_least_one() raises:
