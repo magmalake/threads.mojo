@@ -68,7 +68,7 @@ environments:
       - conda: https://conda.modular.com/max/linux-64/mojo-compiler-1.3.0-release.conda
       - conda: https://conda.modular.com/max/noarch/mblack-26.8.0-release.conda
       - conda: https://conda.modular.com/max/noarch/mojo-python-1.3.0-libpython_release.conda
-      - conda_source: libc[e048816c] @ git+https://github.com/magmalake/libc.mojo?rev=a0734c01c0873733c0d28a142041ada5c81a99bc#a0734c01c0873733c0d28a142041ada5c81a99bc
+      - conda_source: libc[18f16d0a] @ git+https://github.com/magmalake/libc.mojo?rev=b45deb4b678e0a38c4a07da2bac9bcc454733395#b45deb4b678e0a38c4a07da2bac9bcc454733395
       - conda_source: lint-mojo[94a43c96] @ git+https://github.com/magmalake/lint.mojo?rev=bf35f14774d6e2c71bf74ecb6a7896dad708a24a#bf35f14774d6e2c71bf74ecb6a7896dad708a24a
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
@@ -115,7 +115,7 @@ environments:
       - conda: https://conda.modular.com/max/noarch/mojo-python-1.3.0-libpython_release.conda
       - conda: https://conda.modular.com/max/osx-arm64/mojo-1.3.0-release.conda
       - conda: https://conda.modular.com/max/osx-arm64/mojo-compiler-1.3.0-release.conda
-      - conda_source: libc[e048816c] @ git+https://github.com/magmalake/libc.mojo?rev=a0734c01c0873733c0d28a142041ada5c81a99bc#a0734c01c0873733c0d28a142041ada5c81a99bc
+      - conda_source: libc[18f16d0a] @ git+https://github.com/magmalake/libc.mojo?rev=b45deb4b678e0a38c4a07da2bac9bcc454733395#b45deb4b678e0a38c4a07da2bac9bcc454733395
       - conda_source: lint-mojo[e719a766] @ git+https://github.com/magmalake/lint.mojo?rev=bf35f14774d6e2c71bf74ecb6a7896dad708a24a#bf35f14774d6e2c71bf74ecb6a7896dad708a24a
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
@@ -1164,7 +1164,7 @@ packages:
   run_exports: {}
   size: 59349113
   timestamp: 1797487020135
-- conda_source: libc[e048816c] @ git+https://github.com/magmalake/libc.mojo?rev=a0734c01c0873733c0d28a142041ada5c81a99bc#a0734c01c0873733c0d28a142041ada5c81a99bc
+- conda_source: libc[18f16d0a] @ git+https://github.com/magmalake/libc.mojo?rev=b45deb4b678e0a38c4a07da2bac9bcc454733395#b45deb4b678e0a38c4a07da2bac9bcc454733395
   version: 0.1.3
   build: h4616a5c_0
   subdir: noarch
