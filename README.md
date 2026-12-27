@@ -1,6 +1,6 @@
 # threads.mojo
 
-[![mojoshelf](https://mojoshelf.org/badge/threads-mojo.svg)](https://mojoshelf.org/tins/threads-mojo) [![mojo nightly](https://mojoshelf.org/badge/threads-mojo/nightly.svg)](https://mojoshelf.org/tins/threads-mojo) [![Used by](https://mojourney.dev/badge/magmalake/threads.mojo/used-by.svg)](https://mojourney.dev/repos/magmalake/threads.mojo#used-by) [![Mojo version](https://mojourney.dev/badge/magmalake/threads.mojo/mojo.svg)](https://mojourney.dev/repos/magmalake/threads.mojo)
+[![Mojo Forge](https://img.shields.io/badge/Mojo_Forge-threads-0ea5e9)](https://prefix.dev/channels/mojo-forge/packages/threads) [![Used by](https://mojourney.dev/badge/magmalake/threads.mojo/used-by.svg)](https://mojourney.dev/repos/magmalake/threads.mojo#used-by) [![Mojo version](https://mojourney.dev/badge/magmalake/threads.mojo/mojo.svg)](https://mojourney.dev/repos/magmalake/threads.mojo)
 
 [![CI](https://github.com/magmalake/threads.mojo/actions/workflows/ci.yml/badge.svg)](https://github.com/magmalake/threads.mojo/actions/workflows/ci.yml)
 
@@ -22,20 +22,16 @@ pinned to), on **linux-64** and **osx-arm64** — both in CI.
 
 ## Install
 
-```sh
-pixi shelf add threads-mojo
-```
-
-Working with a coding agent? `npx skills add mojoshelf/mojoshelf --skill mojoshelf-consume --yes` teaches it to find and install tins itself — it installs the `shelf` CLI too.
-
-That resolves the tin from [mojoshelf](https://mojoshelf.org) and adds it — along with the tins it depends on — as **pixi git source dependencies**.
-
-From 0.7.6 it is also a prebuilt conda package on [Mojo Forge](https://forge.mojolang.org), named `threads`, for `osx-arm64` and `linux-64`. It is precompiled, so it needs exactly the Mojo version it was built with (1.3.0 for 0.7.6):
+`threads` is on [Mojo Forge](https://forge.mojolang.org), prebuilt for macOS (Apple silicon) and Linux (x86-64). It needs exactly Mojo 1.3.0:
 
 ```sh
-pixi workspace channel add https://conda.modular.com/max https://forge.mojolang.org
-pixi add "https://forge.mojolang.org::threads"
+pixi init app -c conda-forge -c https://conda.modular.com/max -c https://forge.mojolang.org && cd app
+pixi add "mojo-compiler==1.3.0" "https://forge.mojolang.org::threads"
 ```
+
+[mojoshelf](https://mojoshelf.org) has `threads-mojo` 0.7.6, which `pixi shelf add threads-mojo`
+builds from source. Newer versions are only on Mojo Forge. Use one or the other in a project: they install
+the same files.
 
 As a git dependency declaration:
 
