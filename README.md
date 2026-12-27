@@ -8,9 +8,9 @@ Part of [**magmalake**](https://magmalake.org) — data lake building blocks in 
 
 Minimal OS threads for [Mojo](https://www.modular.com/mojo): spawn and join
 pthreads, share state through atomics and a mutex, fan a loop out over cores
-with `parallel_for`, and keep long-lived workers running with `WorkerPool`. No
-dependencies — the Mojo standard library and the pthread symbols every libc
-already exports, nothing else. No `dlopen`, no C shim, no build step.
+with `parallel_for`, and keep long-lived workers running with `WorkerPool`. Its
+one dependency is [`libc`](https://github.com/magmalake/libc.mojo), which
+declares the pthread functions. No `dlopen`, no C shim, no build step.
 
 It exists because Mojo currently ships no way to use more than one core from
 Mojo code: `parallelize` was removed from `std.algorithm`, and no thread pool
@@ -46,10 +46,11 @@ threads-mojo = { git = "https://github.com/magmalake/threads.mojo" }
 ```
 
 or, like the rest of magmalake, by source path: check the repo out next to
-yours and add **two** include paths to your `mojo build` — `src`, and `compat`:
+yours, with [libc.mojo](https://github.com/magmalake/libc.mojo), and add the
+include paths to your `mojo build` — `src`, `compat` and `libc`'s `src`:
 
 ```sh
-mojo build … -I ../threads.mojo/src -I ../threads.mojo/compat
+mojo build … -I ../threads.mojo/src -I ../threads.mojo/compat -I ../libc.mojo/src
 ```
 
 The second one holds a single `comptime Cell = …` line and is how this tin

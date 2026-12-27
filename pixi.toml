@@ -3,7 +3,7 @@ authors = ["Marius S <39998+winding-lines@users.noreply.github.com>"]
 channels = ["https://conda.modular.com/max", "conda-forge"]
 name = "threads.mojo"
 version = "0.7.6"
-description = "Minimal pthreads for Mojo — spawn/join, atomics, a mutex, parallel_for, and a WorkerPool (typed or untyped). No dependencies."
+description = "Minimal pthreads for Mojo — spawn/join, atomics, a mutex, parallel_for, and a WorkerPool (typed or untyped). Depends only on libc, which has the C declarations."
 preview = ["pixi-build"]
 platforms = ["osx-arm64", "linux-64"]
 
@@ -88,12 +88,14 @@ extra-args = ["-I", "$RECIPE_DIR/compat"]
 
 [package.host-dependencies]
 mojo-compiler = "==1.3.0"
+libc = { git = "https://github.com/magmalake/libc.mojo", rev = "a0734c01c0873733c0d28a142041ada5c81a99bc" }
 
 [package.build-dependencies]
 mojo-compiler = "==1.3.0"
 
 [package.run-dependencies]
 mojo-compiler = "==1.3.0"
+libc = { git = "https://github.com/magmalake/libc.mojo", rev = "a0734c01c0873733c0d28a142041ada5c81a99bc" }
 
 [activation.env]
 THREADS_COMPAT = "compat"
@@ -105,6 +107,9 @@ THREADS_COMPAT = "compat"
 # `mojo-compiler`, for the `mojo format` that `fmt` and `format-check` run.
 [dependencies]
 mojo = "==1.3.0"
+# The C declarations that all magmalake libraries share. `$CONDA_PREFIX/lib/mojo`
+# is on the compiler's import path, so building from `src` needs no `-I` for it.
+libc = { git = "https://github.com/magmalake/libc.mojo", rev = "a0734c01c0873733c0d28a142041ada5c81a99bc" }
 # Added by `pixi shelf add lint-mojo`: the linter comes from GitHub as a pixi
 # source dependency pinned at the revision mojoshelf published, and builds
 # the `mojolint` executable into every environment next to mojo-lsp-server.

@@ -27,10 +27,11 @@ and `unlock()` explicitly, or use `with_lock`, which takes a thin function and
 brackets it properly.
 """
 
-from std.ffi import external_call, c_int
+import libc
+from std.ffi import c_int
 from std.memory.alloc import unsafe_alloc
 
-from .ffi import OpaquePtr, NULL
+from .ffi import OpaquePtr
 
 
 comptime MUTEX_BYTES: Int = 64
@@ -48,29 +49,27 @@ comptime BlobPtr = Pointer[UInt8, MutUnsafeUntrackedOrigin]
 
 @always_inline
 def _mutex_init(blob: BlobPtr) -> Int:
-    return Int(
-        external_call["pthread_mutex_init", c_int, BlobPtr, Int](blob, NULL)
-    )
+    return Int(libc.pthread_mutex_init(blob))
 
 
 @always_inline
 def _mutex_destroy(blob: BlobPtr) -> Int:
-    return Int(external_call["pthread_mutex_destroy", c_int, BlobPtr](blob))
+    return Int(libc.pthread_mutex_destroy(blob))
 
 
 @always_inline
 def _mutex_lock(blob: BlobPtr) -> Int:
-    return Int(external_call["pthread_mutex_lock", c_int, BlobPtr](blob))
+    return Int(libc.pthread_mutex_lock(blob))
 
 
 @always_inline
 def _mutex_trylock(blob: BlobPtr) -> Int:
-    return Int(external_call["pthread_mutex_trylock", c_int, BlobPtr](blob))
+    return Int(libc.pthread_mutex_trylock(blob))
 
 
 @always_inline
 def _mutex_unlock(blob: BlobPtr) -> Int:
-    return Int(external_call["pthread_mutex_unlock", c_int, BlobPtr](blob))
+    return Int(libc.pthread_mutex_unlock(blob))
 
 
 # ── MutexRef ─────────────────────────────────────────────────────────────────
@@ -261,19 +260,19 @@ struct CondVarRef(Copyable, ImplicitlyCopyable, Movable):
         Args:
             mutex: The mutex this thread currently holds.
         """
-        _ = external_call["pthread_cond_wait", c_int, BlobPtr, BlobPtr](
+        _ = libc.pthread_cond_wait(
             self._blob, BlobPtr(unsafe_from_address=mutex.address())
         )
 
     @always_inline
     def signal(self):
         """Wake at least one waiter."""
-        _ = external_call["pthread_cond_signal", c_int, BlobPtr](self._blob)
+        _ = libc.pthread_cond_signal(self._blob)
 
     @always_inline
     def broadcast(self):
         """Wake every waiter."""
-        _ = external_call["pthread_cond_broadcast", c_int, BlobPtr](self._blob)
+        _ = libc.pthread_cond_broadcast(self._blob)
 
 
 struct CondVar(Movable):
@@ -295,16 +294,14 @@ struct CondVar(Movable):
         self._blob = unsafe_alloc[UInt8](COND_BYTES)
         for i in range(COND_BYTES):
             self._blob[unsafe_offset=i] = 0
-        var rc = external_call["pthread_cond_init", c_int, BlobPtr, Int](
-            self._blob, NULL
-        )
+        var rc = libc.pthread_cond_init(self._blob)
         if rc != c_int(0):
             self._blob.unsafe_free()
             raise Error("pthread_cond_init failed, rc=", Int(rc))
 
     def __deinit__(deinit self):
         """Destroy and free the condition variable."""
-        _ = external_call["pthread_cond_destroy", c_int, BlobPtr](self._blob)
+        _ = libc.pthread_cond_destroy(self._blob)
         self._blob.unsafe_free()
 
     @always_inline

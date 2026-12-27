@@ -31,18 +31,19 @@ has stack slots of its own there. A larger platform default is kept.
 
 ## Platforms
 
-pthread symbols are resolved with plain `external_call`, no `dlopen`. On macOS
-pthread lives in `libSystem`, which is always linked; on Linux with glibc 2.34
-or newer `libpthread` is folded into `libc`. Both are in the default dynamic
-link namespace, so the symbols resolve without any link flag. This is verified
-on `ubuntu-latest` and `macos-latest` in CI.
+pthread symbols are declared in the `libc` package and linked, no `dlopen`. On
+macOS pthread lives in `libSystem`, which is always linked; on Linux with glibc
+2.34 or newer `libpthread` is folded into `libc`. Both are in the default
+dynamic link namespace, so the symbols resolve without any link flag. This is
+verified on `ubuntu-latest` and `macos-latest` in CI.
 """
 
-from std.ffi import external_call, c_int, c_size_t
+import libc
+from std.ffi import c_int, c_size_t
 from std.memory.alloc import unsafe_alloc
 from std.sys.info import CompilationTarget
 
-from .ffi import OpaquePtr, NULL
+from .ffi import OpaquePtr
 
 
 comptime StartFn = def(OpaquePtr) thin -> OpaquePtr
@@ -101,38 +102,24 @@ struct ThreadHandle(Movable):
                 can't be set up.
         """
         var tid = UInt64(0)
-        var tid_ptr = Pointer[UInt64, MutUnsafeUntrackedOrigin](
-            unsafe_from_address=Int(Pointer(to=tid))
-        )
         # Room for a pthread_attr_t: 64 bytes on macOS and Linux arm64, 56 on
         # Linux x86-64. Its other defaults include PTHREAD_CREATE_JOINABLE.
         var attr = Array[UInt64, 16](fill=0)
-        # A program may declare a C function with one signature only, and dista
-        # declares these too: keep the pointer and `Int` arguments as they are.
         var attr_ptr = attr.unsafe_ptr()
-        var rc = external_call["pthread_attr_init", c_int](attr_ptr)
+        var rc = libc.pthread_attr_init(attr_ptr)
         if rc != c_int(0):
             raise Error("pthread_attr_init failed, rc=", Int(rc))
         var stack = c_size_t(0)
-        rc = external_call["pthread_attr_getstacksize", c_int](
-            attr_ptr, Pointer(to=stack)
-        )
+        rc = libc.pthread_attr_getstacksize(attr_ptr, Pointer(to=stack))
         if rc == c_int(0) and Int(stack) < MIN_STACK_BYTES:
-            rc = external_call["pthread_attr_setstacksize", c_int](
-                attr_ptr, MIN_STACK_BYTES
+            rc = libc.pthread_attr_setstacksize(
+                attr_ptr, c_size_t(MIN_STACK_BYTES)
             )
         if rc != c_int(0):
-            _ = external_call["pthread_attr_destroy", c_int](attr_ptr)
+            _ = libc.pthread_attr_destroy(attr_ptr)
             raise Error("cannot set the thread's stack size, rc=", Int(rc))
-        rc = external_call[
-            "pthread_create",
-            c_int,
-            Pointer[UInt64, MutUnsafeUntrackedOrigin],  # pthread_t *
-            Int,  # const pthread_attr_t *
-            StartFn,  # void *(*)(void *)
-            OpaquePtr,  # void *
-        ](tid_ptr, Int(attr_ptr), start, arg)
-        _ = external_call["pthread_attr_destroy", c_int](attr_ptr)
+        rc = libc.pthread_create(Pointer(to=tid), attr_ptr, start, arg)
+        _ = libc.pthread_attr_destroy(attr_ptr)
         if rc != c_int(0):
             raise Error("pthread_create failed, rc=", Int(rc))
         return ThreadHandle(_thread_id=tid)
@@ -150,9 +137,7 @@ struct ThreadHandle(Movable):
         """
         if self._thread_id == 0:
             return
-        var rc = external_call["pthread_join", c_int, UInt64, Int](
-            self._thread_id, NULL
-        )
+        var rc = libc.pthread_join(self._thread_id)
         if rc != c_int(0):
             raise Error("pthread_join failed, rc=", Int(rc))
         self._thread_id = 0
@@ -170,7 +155,7 @@ struct ThreadHandle(Movable):
         """
         if self._thread_id == 0:
             return
-        var rc = external_call["pthread_detach", c_int, UInt64](self._thread_id)
+        var rc = libc.pthread_detach(self._thread_id)
         if rc != c_int(0):
             raise Error("pthread_detach failed, rc=", Int(rc))
         self._thread_id = 0
@@ -213,13 +198,9 @@ struct ThreadHandle(Movable):
                 mask[unsafe_offset=byte_index] = mask[
                     unsafe_offset=byte_index
                 ] | UInt8(1 << (cpu % 8))
-            var rc = external_call[
-                "pthread_setaffinity_np",
-                c_int,
-                UInt64,  # pthread_t
-                c_size_t,  # cpusetsize
-                Pointer[UInt8, MutUnsafeUntrackedOrigin],  # cpu_set_t *
-            ](self._thread_id, c_size_t(CPUSET_BYTES), mask)
+            var rc = libc.pthread_setaffinity_np(
+                self._thread_id, c_size_t(CPUSET_BYTES), mask
+            )
             mask.unsafe_free()
             if rc != c_int(0):
                 raise Error("pthread_setaffinity_np failed, rc=", Int(rc))
@@ -269,11 +250,11 @@ def num_cpus() -> Int:
     """
     comptime if CompilationTarget.is_linux():
         comptime SC_NPROCESSORS_ONLN: c_int = 84
-        var n = external_call["sysconf", Int, c_int](SC_NPROCESSORS_ONLN)
+        var n = Int(libc.sysconf(SC_NPROCESSORS_ONLN))
         return n if n > 0 else 1
     else:
         comptime SC_NPROCESSORS_ONLN: c_int = 58
-        var n = external_call["sysconf", Int, c_int](SC_NPROCESSORS_ONLN)
+        var n = Int(libc.sysconf(SC_NPROCESSORS_ONLN))
         return n if n > 0 else 1
 
 
@@ -285,11 +266,11 @@ def current_thread_id() -> UInt64:
         An opaque, process-unique-while-live identifier. Useful for asserting
         that work really did run somewhere else; not a stable OS-wide tid.
     """
-    return external_call["pthread_self", UInt64]()
+    return libc.pthread_self()
 
 
 @always_inline
 def yield_now():
     """Hand the rest of this time slice to another runnable thread
     (`sched_yield`). The polite thing to do inside a spin loop."""
-    _ = external_call["sched_yield", c_int]()
+    _ = libc.sched_yield()
