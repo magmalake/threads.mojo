@@ -10,6 +10,8 @@ whose subject begins with its version).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-26
+
 ### Changed
 
 - The C functions are declared in the [`libc`](https://github.com/magmalake/libc.mojo) package instead of here. A program that declares `pthread_create`, `pthread_join`, `pthread_mutex_init` or `pthread_cond_init` itself, with an `Int` where C has a pointer, has to call `libc` too: Mojo allows one declaration of a C function in a program.
